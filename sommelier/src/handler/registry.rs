@@ -28,15 +28,9 @@ use log::error;
 pub struct RegistryHandler;
 
 impl wl_registry::WlRegistryHandler for RegistryHandler {
-    fn on_global(
-        &mut self,
-        ctx: &mut Context,
-        name: u32,
-        interface: &String,
-        version: u32,
-    ) -> Action {
+    fn on_global(&mut self, ctx: &mut Context, name: u32, interface: &str, version: u32) -> Action {
         // Track host globals
-        ctx.host_globals.insert(interface.clone(), name);
+        ctx.host_globals.insert(interface.to_string(), name);
 
         if interface == "zwp_linux_dmabuf_v1" {
             if !ctx.gpu_accel {
@@ -115,11 +109,11 @@ impl wl_registry::WlRegistryHandler for RegistryHandler {
             ctx.client_to_host_queue.push((full_msg, Vec::new()));
         }
 
-        if !WL_ALLOWED.contains(&interface.as_str())
-            && !XDG_ALLOWED.contains(&interface.as_str())
-            && !DMABUF_ALLOWED.contains(&interface.as_str())
-            && !VIEWPORTER_ALLOWED.contains(&interface.as_str())
-            && !TEXT_INPUT_ALLOWED.contains(&interface.as_str())
+        if !WL_ALLOWED.contains(&interface)
+            && !XDG_ALLOWED.contains(&interface)
+            && !DMABUF_ALLOWED.contains(&interface)
+            && !VIEWPORTER_ALLOWED.contains(&interface)
+            && !TEXT_INPUT_ALLOWED.contains(&interface)
         {
             return Action::Drop;
         }
